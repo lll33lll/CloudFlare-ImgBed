@@ -34,10 +34,21 @@ wrangler deploy --config deploy/worker/wrangler.toml
 ```
 
 `deploy/worker/wrangler.toml` is local-only (gitignored) and holds the D1 / R2 / KV ids above.
-The GitHub Actions secrets for `deploy-worker.yml` still point at the banned cf1 account,
-so that workflow cannot deploy until they are re-created for cf2.
+
+`.github/workflows/deploy-worker.yml` has been **manual-only** since 2026-12-01
+(Actions → "Deploy to Cloudflare Workers" → Run workflow). It used to run on every
+push and always failed, because its secrets still point at the banned cf1 account.
+To bring auto-deploy back: re-create `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`,
+`D1_DATABASE_ID`, `R2_BUCKET_NAME`, `WORKER_NAME=imgbed` for cf2, then add the
+`push: branches: [main]` trigger back to the workflow.
 
 ## Sync upstream
 
 GitHub "Sync fork → **Update branch**" only appears when the fork has no commits of its own.
 **Never use "Discard commits"** — it wipes local changes (e.g. this file).
+
+Since pushes made through the GitHub MCP do not trigger `schedule`d workflows and
+binary files (`frontend-dist/*.gz`, images) cannot be pushed through the contents API,
+an upstream sync is done with a one-shot workflow: add a temporary workflow that
+`rsync`s the upstream tag over the tree (keeping `.github/workflows` and this file),
+push it to `main` to trigger it, then delete it.
