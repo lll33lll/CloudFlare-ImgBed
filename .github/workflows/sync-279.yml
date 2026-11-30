@@ -1,5 +1,8 @@
 name: Sync upstream v2.7.9
 
+# one-shot: apply upstream MarSeventh/CloudFlare-ImgBed v2.7.9 tree, keep fork workflows + DEPLOY.md
+# trigger run 2
+
 on:
   schedule:
     - cron: '*/5 * * * *'
