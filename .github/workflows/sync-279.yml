@@ -1,0 +1,47 @@
+name: Sync upstream v2.7.9
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  push:
+    branches: [main]
+    paths: ['.github/workflows/sync-279.yml']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-279
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.repository == 'lll33lll/CloudFlare-ImgBed'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Apply upstream v2.7.9 tree
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          curl -sSL -o /tmp/up.tgz https://codeload.github.com/MarSeventh/CloudFlare-ImgBed/tar.gz/refs/tags/v2.7.9
+          mkdir -p /tmp/up
+          tar xzf /tmp/up.tgz -C /tmp/up --strip-components=1
+          cp -f DEPLOY.md /tmp/DEPLOY.md.keep 2>/dev/null || true
+          rm -rf /tmp/wf.keep && cp -a .github/workflows /tmp/wf.keep
+          rsync -a --delete --exclude '.git' /tmp/up/ ./
+          rm -rf .github/workflows && cp -a /tmp/wf.keep .github/workflows
+          cp -f /tmp/DEPLOY.md.keep DEPLOY.md 2>/dev/null || true
+          git add -A
+          if git diff --cached --quiet; then
+            echo "nothing to commit"
+          else
+            git commit -m "chore: sync upstream MarSeventh/CloudFlare-ImgBed v2.7.9 [skip ci]"
+            git push origin HEAD:main
+          fi
