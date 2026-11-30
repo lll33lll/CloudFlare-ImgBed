@@ -1,9 +1,10 @@
 name: Deploy to Cloudflare Workers
 
+# 仅手动触发：Actions → Deploy to Cloudflare Workers → Run workflow
+# 2026-12-01 起不再随 push 自动部署 —— 仓库 Secrets 仍指向已封禁的 cf1 账号，
+# 每次 push 都会失败。等 Secrets 换成 cf2 的 CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID /
+# D1_DATABASE_ID / R2_BUCKET_NAME（以及 WORKER_NAME=imgbed）之后，再把 push 触发加回来。
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
     inputs:
       worker_name:
